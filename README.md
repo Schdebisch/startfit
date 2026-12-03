@@ -29,6 +29,10 @@ npm run dev
 
 Ohne `ANTHROPIC_API_KEY` erstellt die App Pläne per Regel-Logik. Ohne `NEXT_PUBLIC_CONVEX_URL` speichert sie nur im Browser.
 
+## Konten
+
+Mit gesetzter `NEXT_PUBLIC_CONVEX_URL` gibt es Anmelden und Registrieren (ohne Convex sind die Buttons ohne Funktion, die App läuft dann als Gast im Browser). Gespeichert werden Profilname und ein gesalzener PBKDF2-Hash; angemeldete Geräte halten einen zufälligen Token (30 Tage), in der Datenbank liegt nur dessen SHA-256. Nach 5 Fehlversuchen ist ein Konto 5 Minuten gesperrt. Nach dem Anmelden werden Antworten, Plan, Buddy, Freunde und Trainings aus dem Konto geladen und die Fragen übersprungen. Nach einer Registrierung stellt die App die Standardfragen; hatte ein Gast schon einen Plan, wird er ins neue Konto übernommen. Nach Änderungen an `convex/` einmal `npx convex dev` (lokal) bzw. ein neues Deployment ausführen.
+
 ## Online stellen (Vercel + Convex)
 
 1. **Convex:** auf convex.dev mit GitHub anmelden, Projekt anlegen. Unter *Settings → Deploy Keys* einen **Production Deploy Key** erzeugen.
@@ -51,4 +55,7 @@ lib/exercises.js        Kuratierte Übungen und Onboarding-Fragen
 lib/plan.js             Regel-Logik, Dosierung, Begründungen
 lib/store.js            Speichern im Browser und in Convex
 convex/                 Datenbank-Schema und Funktionen
+convex/account.js       Konten: Registrieren, Anmelden, Daten laden/speichern (Actions)
+convex/authUtil.js      Passwort-Hashing (PBKDF2-SHA256, Salt) und Token-Hilfen
+components/Auth.jsx     Anmelde- und Registrierungsformular
 ```
