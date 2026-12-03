@@ -15,7 +15,7 @@ Prototyp im Modul AI Product Development & Management (THM, WS 2026/27). Anforde
 | Training abhaken, Check-in, Fortschritt | fertig |
 | Tipp-Check (Mythen-Check) | fertig, braucht API-Schlüssel |
 | Unhappy Paths: fehlende Antwort, KI-Fehler, Abbruch | fertig |
-| Login | noch nicht (Daten hängen an einer Geräte-ID) |
+| Konto: Registrieren, Anmelden, Abmelden, Gast-Modus | fertig (braucht Convex) |
 
 Die KI wählt nur Übungen aus der kuratierten Liste in `lib/exercises.js`. Jede Antwort wird geprüft (`app/api/plan/route.js`); passt sie nicht, greift die Regel-Logik aus `lib/plan.js`.
 
@@ -24,10 +24,25 @@ Die KI wählt nur Übungen aus der kuratierten Liste in `lib/exercises.js`. Jede
 ```bash
 npm install
 cp .env.example .env.local   # Schlüssel eintragen (optional)
-npm run dev
+npm run dev                  # Terminal 1: die App auf http://localhost:3000
+npx convex dev               # Terminal 2: das Backend (Convex)
 ```
 
 Ohne `ANTHROPIC_API_KEY` erstellt die App Pläne per Regel-Logik. Ohne `NEXT_PUBLIC_CONVEX_URL` speichert sie nur im Browser.
+
+**Das Backend muss lokal ggf. von Hand gestartet werden.** `npm run dev` startet nur die App, nicht Convex. Läuft das Convex-Backend nicht (Terminal 2), kommt beim Anmelden und Registrieren „Der Server ist gerade nicht erreichbar“, und Daten werden nicht gespeichert. Das Backend läuft dann lokal auf `http://127.0.0.1:3210` (steht als `NEXT_PUBLIC_CONVEX_URL` in `.env.local`). Nach jeder Änderung an `convex/` aktualisiert `npx convex dev` die Funktionen automatisch, solange es läuft. Meldet es „A local backend is still running on port 3210“, läuft es schon in einem anderen Terminal.
+
+## Konten
+
+Mit gesetzter `NEXT_PUBLIC_CONVEX_URL` und laufendem Backend (siehe oben) gibt es Anmelden und Registrieren. Ohne Convex funktionieren Konten nicht, die App läuft dann als Gast im Browser.
+
+- **Startseite:** „Als Gast fortfahren“, „Anmelden“ und „Registrieren“. Wer angemeldet ist, sieht dort stattdessen „Abmelden“.
+- **Registrieren:** Profilname (3 bis 24 Zeichen: Buchstaben, Zahlen, Punkt, Bindestrich, Unterstrich) und Passwort (mindestens 8 Zeichen). Hatte ein Gast schon einen Plan, wird er mit Buddy und Trainings ins neue Konto übernommen. Sonst stellt die App die Standardfragen.
+- **Anmelden:** Antworten, Plan, Buddy, Freunde und Trainings werden aus dem Konto geladen, die Fragen entfallen.
+- **Abmelden** (Startseite und Profil): löscht nur die Daten im Browser (Anmelde-Token und lokaler Stand). Die Daten im Backend bleiben erhalten, man kommt zurück zur Startseite.
+- **Konto und Daten löschen** (Profil): löscht auch das Konto samt Daten im Backend.
+
+Sicherheit: Gespeichert werden Profilname und ein gesalzener PBKDF2-Hash (SHA-256, 600.000 Durchläufe), nie das Passwort. Angemeldete Geräte halten einen zufälligen Token (30 Tage), in der Datenbank liegt nur dessen SHA-256. Nach 5 Fehlversuchen ist ein Konto 5 Minuten gesperrt.
 
 ## Online stellen (Vercel + Convex)
 
@@ -51,4 +66,7 @@ lib/exercises.js        Kuratierte Übungen und Onboarding-Fragen
 lib/plan.js             Regel-Logik, Dosierung, Begründungen
 lib/store.js            Speichern im Browser und in Convex
 convex/                 Datenbank-Schema und Funktionen
+convex/account.js       Konten: Registrieren, Anmelden, Daten laden/speichern (Actions)
+convex/authUtil.js      Passwort-Hashing (PBKDF2-SHA256, Salt) und Token-Hilfen
+components/Auth.jsx     Anmelde- und Registrierungsformular
 ```

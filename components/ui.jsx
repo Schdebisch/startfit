@@ -45,7 +45,7 @@ export function Toast({ toast, onClose }) {
 export function Header({ title, onBack, right }) {
   return (
     <header className="subhead">
-      {onBack ? <button className="iconbtn" onClick={onBack} aria-label="Zurück"><Icon name="back" /></button> : <span />}
+      {onBack ? <button type="button" className="iconbtn" onClick={onBack} aria-label="Zurück"><Icon name="back" /></button> : <span />}
       <h2>{title}</h2>
       {right || <span />}
     </header>

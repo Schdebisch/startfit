@@ -11,6 +11,7 @@ export function Privacy({ back }) {
       <p>Projektgruppe BuddyFit, [Namen der Gruppenmitglieder], [Postanschrift], [E-Mail-Adresse].</p>
       <h3>Welche Daten speichern wir?</h3>
       <ul className="bullets">
+        <li>Wenn du ein Konto anlegst: deinen Profilnamen und einen gesalzenen Hash deines Passworts (nie das Passwort selbst)</li>
         <li>Deine Antworten aus dem Einstieg: Ziel, Erfahrung, Trainingszeit, Ort, Art der Arbeit</li>
         <li>Deinen Trainingsplan und deine Trainings: Sätze, Wiederholungen, Gewichte</li>
         <li>Den Namen und die Farbe deines Buddys</li>
@@ -28,7 +29,7 @@ export function Privacy({ back }) {
       <h3>Wie lange?</h3>
       <p>Bis du deine Daten löschst, spätestens nach Ende des Projekts. Dann löschen wir alle Testdaten.</p>
       <h3>Wie lösche ich meine Daten?</h3>
-      <p>Unter Profil → „Alle Daten löschen“. Du kannst uns auch per E-Mail schreiben. Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner Daten.</p>
+      <p>Unter Profil → „Alle Daten löschen“ (mit Konto: „Konto und Daten löschen“, dabei wird auch das Konto entfernt). Du kannst uns auch per E-Mail schreiben. Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner Daten.</p>
     </div>
   );
 }

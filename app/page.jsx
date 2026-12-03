@@ -5,7 +5,7 @@ import Question, { BodyFields } from "../components/Questions";
 import { Quests, Achievements, SplitPicker, Body } from "../components/Game";
 import { streak, LINES, MEASURE_XP, canEarnMeasureXp } from "../lib/game";
 import { rulePlan } from "../lib/plan";
-import { fresh, loadLocal, loadRemote, saveAll, pushSession, wipeAll } from "../lib/store";
+import { fresh, loadLocal, loadRemote, saveAll, cacheLocal, pushSession, wipeAll, getAuth, logIn, signUp, logOut } from "../lib/store";
 import { SKINS, DEFAULT_LOOK, PAUSE_REASONS, activePause, buddyState, weekDays, xpOfSession, goldOf, levelOf } from "../lib/buddy";
 import { EX } from "../lib/exercises";
 import { person, REPLIES, SEED_CHATS, lastSeen } from "../lib/social";
@@ -16,6 +16,7 @@ import { Toast, TabBar, Header, Icon, Bar } from "../components/ui";
 import { Plan, Exercise, Workout, Success, Progress, nextDay, short } from "../components/Training";
 import { Community, Person, Chat } from "../components/Social";
 import Coach from "../components/Coach";
+import Auth from "../components/Auth";
 import { Privacy, Imprint } from "../components/Legal";
 
 const TAB_OF = { home: "home", plan: "plan", coach: "coach", community: "community", me: "me", exercise: "plan", progress: "home", person: "community", achievements: "home", body: "home" };
@@ -31,6 +32,7 @@ export default function App() {
   const [err, setErr] = useState("");
   const [toast, setToast] = useState(null);
   const [line, setLine] = useState("");
+  const [account, setAccount] = useState(null);
   const closeToast = useCallback(() => setToast(null), []);
   const ref = useRef(S);
   ref.current = S;
@@ -41,13 +43,15 @@ export default function App() {
   const go = (s, p) => { setErr(""); setStack((st) => (TAB_OF[s] === s ? [{ screen: s }] : [...st, { screen: s, param: p }])); };
   const reset = (s, p) => { setErr(""); setStack(p === undefined ? [{ screen: s }] : [{ screen: TAB_OF[s] || "home" }, { screen: s, param: p }]); };
   const back = () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st));
+  const swap = (s) => { setErr(""); setStack((st) => [...st.slice(0, -1), { screen: s }]); };
 
   useEffect(() => {
     const local = loadLocal();
     setS(local);
     if (local.plan) { setStack([{ screen: local.buddy ? "home" : "meet" }]); setDay(nextDay(local)); }
+    setAccount(getAuth()?.username || null);
     setReady(true);
-    loadRemote().then((r) => { if (r?.plan) { setS(r); setDay(nextDay(r)); setStack((st) => (st[0].screen === "welcome" ? [{ screen: r.buddy ? "home" : "meet" }] : st)); } });
+    loadRemote().then((r) => { if (r?.expired) { setAccount(null); setToast({ text: "Deine Anmeldung ist abgelaufen. Bitte melde dich neu an." }); } else if (r?.plan) { setS(r); setDay(nextDay(r)); setStack((st) => (st[0].screen === "welcome" ? [{ screen: r.buddy ? "home" : "meet" }] : st)); } });
   }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [screen, step, param]);
   useEffect(() => { if (!line) return; const t = setTimeout(() => setLine(""), 3000); return () => clearTimeout(t); }, [line]);
@@ -68,6 +72,42 @@ export default function App() {
       if (!r.ok) throw new Error(String(r.status));
       done(await r.json());
     } catch { reset("failed"); }
+  }
+
+  /* Fragen von vorn (Zustimmung, dann Onboarding), z. B. nach der Registrierung. */
+  function startFlow(base) {
+    setDraft({ ...base.answers }); setStep(0); setErr("");
+    setStack([{ screen: "welcome" }, { screen: base.consent ? "onboarding" : "consent" }]);
+  }
+
+  async function doLogIn(name, pw) {
+    const r = await logIn(name, pw);
+    if (!r.ok) return r.error;
+    setAccount(r.username);
+    if (r.state?.plan) {
+      cacheLocal(r.state); setS(r.state); setDay(nextDay(r.state));
+      reset(r.state.buddy ? "home" : "meet");
+      setToast({ text: `Willkommen zurück, ${r.username}.` });
+    } else {
+      const base = r.state || fresh(); // Konto ohne fertigen Plan: Fragen stellen
+      setS(base); startFlow(base);
+    }
+  }
+
+  async function doSignUp(name, pw) {
+    const r = await signUp(name, pw, S);
+    if (!r.ok) return r.error;
+    setAccount(r.username);
+    if (r.kept) { reset("me"); setToast({ text: "Konto erstellt. Deine Daten sind jetzt gesichert." }); return; }
+    const base = S.sample ? fresh() : S;
+    if (S.sample) setS(base);
+    startFlow(base);
+    setToast({ text: `Konto erstellt. Willkommen, ${r.username}!` });
+  }
+
+  function doLogOut() {
+    logOut(); setAccount(null); setS(fresh()); setDay(0); reset("welcome");
+    setToast({ text: "Du wurdest abgemeldet." });
   }
 
   function seedSample() {
@@ -98,7 +138,7 @@ export default function App() {
     setToast({ text: after > before ? `Level ${after}! ${S.buddy.name} ist gewachsen.` : text });
   };
   const app = {
-    S, b, mutate, go, back, day, setDay,
+    S, b, mutate, go, back, day, setDay, account, logout: doLogOut,
     claim(q) {
       if ((S.bonus || []).some((x) => x.id === q.id)) return;
       mutate((s) => ({ ...s, bonus: [...(s.bonus || []), { id: q.id, xp: q.xp, date: new Date().toISOString() }] }));
@@ -200,11 +240,15 @@ export default function App() {
           <div key={t} className="feature"><Icon name="check" size={18} /><span><b>{t}</b><span className="muted small block">{d}</span></span></div>
         ))}
       </div>
-      <button className="btn" onClick={() => { const base = S.sample ? fresh() : S; if (S.sample) setS(base); setDraft({ ...base.answers }); setStep(0); go(base.consent ? "onboarding" : "consent"); }}>Loslegen</button>
+      <button className="btn" onClick={() => { const base = S.sample ? fresh() : S; if (S.sample) setS(base); setDraft({ ...base.answers }); setStep(0); go(base.consent ? "onboarding" : "consent"); }}>{account ? "Loslegen" : "Als Gast fortfahren"}</button>
+      {account ? <button className="btn secondary" onClick={doLogOut}>Abmelden ({account})</button> : <div className="row2"><button className="btn secondary" onClick={() => go("login")}>Anmelden</button><button className="btn secondary" onClick={() => go("signup")}>Registrieren</button></div>}
       <button className="btn secondary" onClick={seedSample}>Beispiel ansehen</button>
       <p className="muted small center-text"><button className="linkbtn small" onClick={() => go("privacy")}>Datenschutz</button> · <button className="linkbtn small" onClick={() => go("imprint")}>Impressum</button></p>
     </div>
   );
+
+  if (screen === "login") body = <Auth key="login" mode="login" onBack={back} onSwitch={() => swap("signup")} onSubmit={doLogIn} />;
+  if (screen === "signup") body = <Auth key="signup" mode="signup" onBack={back} onSwitch={() => swap("login")} onSubmit={doSignUp} hint={S.plan && !S.sample ? "Dein aktueller Plan, dein Buddy und dein Verlauf werden ins Konto übernommen." : null} />;
 
   if (screen === "consent") body = <Consent initial={S.consent} err={err} openPrivacy={() => go("privacy")} onBack={back} onOk={() => { mutate((s) => ({ ...s, consent: true })); setStep(0); go("onboarding"); }} onErr={() => setErr("Bitte bestätige die Hinweise, um weiterzumachen.")} />;
 
@@ -258,6 +302,7 @@ export default function App() {
     const st = streak(S);
     body = (
       <div className="stack">
+        {account && <p className="muted small center-text">Angemeldet als <b>{account}</b> · <button className="linkbtn small" onClick={doLogOut}>Abmelden</button></p>}
         <section className={`hero-card mood-${b.mood.key}`}>
           <div className="between">
             <div><p className="eyebrow on-hero">Dein Buddy</p><h1>{S.buddy.name}</h1></div>
@@ -330,7 +375,7 @@ export default function App() {
   if (screen === "chat") body = <Chat app={app} id={param} />;
   if (screen === "privacy") body = <Privacy back={back} />;
   if (screen === "imprint") body = <Imprint back={back} />;
-  if (screen === "me" && b) body = <Me app={app} b={b} onEdit={() => { setDraft({ ...S.answers }); setStep(0); go("onboarding"); }} onWipe={() => { wipeAll(); setS(fresh()); reset("welcome"); setToast({ text: "Alle Daten wurden gelöscht." }); }} />;
+  if (screen === "me" && b) body = <Me app={app} b={b} onEdit={() => { setDraft({ ...S.answers }); setStep(0); go("onboarding"); }} onWipe={() => { wipeAll(); setAccount(null); setS(fresh()); reset("welcome"); setToast({ text: "Alle Daten wurden gelöscht." }); }} />;
 
   if (!body) body = <div className="empty">Diese Seite gibt es nicht. <button className="linkbtn" onClick={() => reset(S.plan ? "home" : "welcome")}>Zum Start</button></div>;
 
@@ -472,11 +517,17 @@ function Me({ app, b, onEdit, onWipe }) {
 
       <section className="card stack-sm">
         <h3>Konto und Daten</h3>
-        <p className="muted small">Noch ohne Konto: Deine Daten gehören zu diesem Gerät. Login folgt.</p>
+        {app.account ? (<>
+          <p className="small">Angemeldet als <b>{app.account}</b>. Plan, Buddy, Freunde und Verlauf liegen sicher in deinem Konto.</p>
+          <button className="btn secondary" onClick={app.logout}>Abmelden</button>
+        </>) : (<>
+          <p className="muted small">Ohne Konto gehören deine Daten nur zu diesem Gerät. Mit einem Konto nimmst du sie überall mit.</p>
+          <div className="row2"><button className="btn secondary" onClick={() => go("login")}>Anmelden</button><button className="btn" onClick={() => go("signup")}>Konto erstellen</button></div>
+        </>)}
         {confirm ? (<>
-          <p className="small"><b>Wirklich alles löschen?</b> Plan, Trainings, Buddy und Freunde sind danach weg.</p>
+          <p className="small"><b>Wirklich alles löschen?</b> Plan, Trainings, Buddy und Freunde{app.account ? " und dein Konto" : ""} sind danach weg.</p>
           <div className="row2"><button className="btn secondary" onClick={() => setConfirm(false)}>Behalten</button><button className="btn danger" onClick={onWipe}>Alles löschen</button></div>
-        </>) : <button className="btn secondary" onClick={() => setConfirm(true)}>Alle Daten löschen</button>}
+        </>) : <button className="btn secondary" onClick={() => setConfirm(true)}>{app.account ? "Konto und Daten löschen" : "Alle Daten löschen"}</button>}
       </section>
 
       <p className="muted small center-text"><button className="linkbtn small" onClick={() => go("privacy")}>Datenschutz</button> · <button className="linkbtn small" onClick={() => go("imprint")}>Impressum</button></p>
