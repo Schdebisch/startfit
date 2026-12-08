@@ -74,13 +74,19 @@ export function Achievements({ app, b }) {
 /* ---------- Trainingsaufbau (Splits) ---------- */
 export function SplitPicker({ app, b }) {
   const { S } = app;
-  const cur = SPLITS[S.plan?.split] ? S.plan.split : "ganz";
+  const cur = SPLITS[S.plan?.split] && !SPLITS[S.plan.split].later ? S.plan.split : "ganz";
   const days = +S.answers.days;
   return (
     <details className="card">
       <summary><b>Trainingsaufbau: {splitOf(cur).name}</b><span className="muted small block">Den Aufbau wählen wir für dich, damit jede Muskelgruppe mindestens 2× pro Woche dran ist (WHO, ACSM).</span></summary>
       <div className="choice-list pad-top-sm" role="radiogroup">
         {Object.entries(SPLITS).map(([id, sp]) => {
+          if (sp.later) return (
+            <div key={id} className="choice locked" aria-disabled="true">
+              <span className="grow"><b>{sp.name}</b><span className="muted small block">Kommt später für Fortgeschrittene</span></span>
+              <Icon name="lock" size={18} />
+            </div>
+          );
           const lockedLevel = b.level < sp.level;
           const tooFew = days < sp.minDays;
           const disabled = lockedLevel || tooFew;
