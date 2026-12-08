@@ -1,12 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 
+import { KNOWLEDGE_PROMPT } from "../../../lib/sources";
+
 export const runtime = "nodejs";
 
 const SYSTEM = `Du prüfst Fitness-Tipps aus Social Media für Einsteiger.
 Antworte nur mit JSON: {"verdict":"stimmt"|"teilweise"|"stimmt nicht"|"kein Fitness-Thema","reason":"..."}
-- "reason": Deutsch, Du-Form, max. 100 Wörter, verständlich, stütze dich auf den sportwissenschaftlichen Konsens.
+- "reason": Deutsch, Du-Form, max. 100 Wörter, verständlich, stütze dich auf die Wissensbasis unten und nenne die Quelle in Klammern.
 - Bei Fragen zu Schmerzen, Verletzungen oder Krankheiten: verweise auf eine Ärztin oder einen Arzt.
-- Ist der Text kein Fitness- oder Trainingsthema, nutze "kein Fitness-Thema" und erkläre freundlich, was du prüfen kannst.`;
+- Ist der Text kein Fitness- oder Trainingsthema, nutze "kein Fitness-Thema" und erkläre freundlich, was du prüfen kannst.
+
+${KNOWLEDGE_PROMPT}`;
 
 export async function POST(req) {
   let text = "";

@@ -18,6 +18,8 @@ Prototyp im Modul AI Product Development & Management (THM, WS 2026/27). Anforde
 | Konto: Registrieren, Anmelden, Abmelden, Gast-Modus | fertig (braucht Convex) |
 | Öffentliches Profil, UserID, Freundschaftsanfragen | fertig (braucht Konto); Chat, Erinnern und Einladen nur als Demo für Gäste |
 
+Wissensbasis: `lib/sources.js` (WHO 2020, ACSM Position Stand 2026). Jede Plan-Regel ist dort einer Quelle zugeordnet oder als eigene Regel gekennzeichnet; die KI-Prompts nutzen nur diese Wissensbasis.
+
 Die KI wählt nur Übungen aus der kuratierten Liste in `lib/exercises.js`. Jede Antwort wird geprüft (`app/api/plan/route.js`); passt sie nicht, greift die Regel-Logik aus `lib/plan.js`.
 
 ## Lokal starten

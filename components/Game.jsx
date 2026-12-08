@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { quests, badgesOf, REWARDS, MEASURES, measuresFor, MEASURE_XP, canEarnMeasureXp, streak } from "../lib/game";
-import { SPLITS } from "../lib/plan";
+import { SPLITS, splitOf } from "../lib/plan";
 import { Header, Icon, Bar } from "./ui";
 
 /* ---------- Wochen-Quests ---------- */
@@ -74,13 +74,19 @@ export function Achievements({ app, b }) {
 /* ---------- Trainingsaufbau (Splits) ---------- */
 export function SplitPicker({ app, b }) {
   const { S } = app;
-  const cur = S.plan?.split || "ganz";
+  const cur = SPLITS[S.plan?.split] && !SPLITS[S.plan.split].later ? S.plan.split : "ganz";
   const days = +S.answers.days;
   return (
     <details className="card">
-      <summary><b>Trainingsaufbau: {SPLITS[cur].name}</b><span className="muted small block">Mit höherem Level schaltest du Split-Training frei.</span></summary>
+      <summary><b>Trainingsaufbau: {splitOf(cur).name}</b><span className="muted small block">Den Aufbau wählen wir für dich, damit jede Muskelgruppe mindestens 2× pro Woche dran ist (WHO, ACSM).</span></summary>
       <div className="choice-list pad-top-sm" role="radiogroup">
         {Object.entries(SPLITS).map(([id, sp]) => {
+          if (sp.later) return (
+            <div key={id} className="choice locked" aria-disabled="true">
+              <span className="grow"><b>{sp.name}</b><span className="muted small block">Kommt später für Fortgeschrittene</span></span>
+              <Icon name="lock" size={18} />
+            </div>
+          );
           const lockedLevel = b.level < sp.level;
           const tooFew = days < sp.minDays;
           const disabled = lockedLevel || tooFew;
