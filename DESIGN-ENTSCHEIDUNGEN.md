@@ -6,6 +6,7 @@ Stand: 17.11.2026 · Prototyp v5. App-Name: **BuddyFit**. Grundlage: Vorlesung 6
 
 | Änderung | Warum |
 | --- | --- |
+| **Quellen** (8.12.2026): Plan-Regeln auf WHO 2020 und ACSM Position Stand 2026 gestützt; Karte „Worauf dein Plan beruht“ mit Quellenangabe pro Aussage, Seite „Quellen“, eigene Regeln ehrlich gekennzeichnet; KI-Prompts nur mit dieser Wissensbasis; Hinweis bei 1 Training/Woche und bei Splits mit nur 1× pro Muskelgruppe | Werbeversprechen „seriöse Quellen statt Social-Media-Mythen“ (Insight A). Abgleich ergab: Splits mit 3-5 Tagen trainieren jede Muskelgruppe nur 1× pro Woche, unter der Empfehlung von mind. 2×. |
 | **Buddy** (eigene Figur) wächst mit jedem Training: XP, Level, ab Level 3 Stirnband, ab Level 5 Schweißbänder und Stern | Owner-Vorgabe (Prinzip Pou/Tamagotchi). Motivation ist laut Interviews der Hauptgrund fürs Aufhören. |
 | Buddy baut ab: ab 8 Tagen müde, ab 15 traurig, ab 22 schlapp. Farbe, Gesicht, Haltung und Energie-Balken ändern sich | „Wenn man mehr als 1-2 Wochen pausiert, geht es dem Character sichtlich schlechter.“ Erste Woche bleibt bewusst neutral, damit normale Ruhetage nicht bestraft werden. |
 | Buddy als menschliche Comic-Figur statt Fantasie-Wesen; anpassbar: Name, Hautton (4), Frisur (4), Haarfarbe (4), Shirt (4). Demo-Personen nutzen dieselbe Figur als Profilbild | Owner-Feedback: „Buddy sollte menschlicher aussehen“. Bewusst wenige Optionen, damit das Onboarding kurz bleibt; jederzeit im Profil änderbar. Stärke zeigt sich über Statur, Stirnband, Schweißbänder und Pose. |

@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { EX, Q, validAnswer } from "../../../lib/exercises";
 import { skeleton, ruleWhy, ruleReasons, rulePlan, describeAnswers } from "../../../lib/plan";
 
+import { KNOWLEDGE_PROMPT } from "../../../lib/sources";
+
 export const runtime = "nodejs";
 
 const SYSTEM = `Du bist der KI-Coach der App BuddyFit für Fitness-Einsteiger.
@@ -11,7 +13,9 @@ Regeln:
 - Schreibe 3 bis 5 "reasons": kurze Sätze, warum der Plan insgesamt so aussieht.
 - Keine medizinischen Ratschläge, keine Heilversprechen.
 Antworte nur mit JSON in dieser Form:
-{"days":[{"items":[{"id":"...","why":"..."}]}],"reasons":["..."]}`;
+{"days":[{"items":[{"id":"...","why":"..."}]}],"reasons":["..."]}
+
+${KNOWLEDGE_PROMPT}`;
 
 function validate(ai, sk, a) {
   const days = sk.days.map((d, di) => {

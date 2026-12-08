@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { EX, Q } from "../lib/exercises";
-import { dose } from "../lib/plan";
+import { dose, SPLITS } from "../lib/plan";
+import { planBasis } from "../lib/sources";
+import { SrcTag } from "./Sources";
 import Buddy from "./Buddy";
 import { Header, Icon, Bar } from "./ui";
 import { SplitPicker } from "./Game";
@@ -46,6 +48,13 @@ export function Plan({ app }) {
       <details className="card">
         <summary><b>Warum sieht dein Plan so aus?</b></summary>
         <ul className="bullets small">{p.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+      </details>
+      <details className="card">
+        <summary><b>Worauf dein Plan beruht</b><span className="muted small block">Empfehlungen von WHO und American College of Sports Medicine</span></summary>
+        <ul className="bullets small">{planBasis(S.answers, p.split || "ganz", SPLITS[p.split || "ganz"].days?.length || 1).map((x) => (
+          <li key={x.text} className={x.warn ? "warn-text" : ""}>{x.text} <SrcTag src={x.src} onOpen={() => go("sources")} /></li>
+        ))}</ul>
+        <button className="linkbtn small" onClick={() => go("sources")}>Alle Quellen und Grundsätze</button>
       </details>
       <p className="muted small">Erstellt auf Basis deiner Antworten, nur mit Übungen aus unserer geprüften Liste. Videos folgen.</p>
     </div>

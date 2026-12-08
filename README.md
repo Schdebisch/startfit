@@ -17,6 +17,8 @@ Prototyp im Modul AI Product Development & Management (THM, WS 2026/27). Anforde
 | Unhappy Paths: fehlende Antwort, KI-Fehler, Abbruch | fertig |
 | Konto: Registrieren, Anmelden, Abmelden, Gast-Modus | fertig (braucht Convex) |
 
+Wissensbasis: `lib/sources.js` (WHO 2020, ACSM Position Stand 2026). Jede Plan-Regel ist dort einer Quelle zugeordnet oder als eigene Regel gekennzeichnet; die KI-Prompts nutzen nur diese Wissensbasis.
+
 Die KI wählt nur Übungen aus der kuratierten Liste in `lib/exercises.js`. Jede Antwort wird geprüft (`app/api/plan/route.js`); passt sie nicht, greift die Regel-Logik aus `lib/plan.js`.
 
 ## Lokal starten

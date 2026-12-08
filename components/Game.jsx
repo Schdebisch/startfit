@@ -78,7 +78,7 @@ export function SplitPicker({ app, b }) {
   const days = +S.answers.days;
   return (
     <details className="card">
-      <summary><b>Trainingsaufbau: {SPLITS[cur].name}</b><span className="muted small block">Mit höherem Level schaltest du Split-Training frei.</span></summary>
+      <summary><b>Trainingsaufbau: {SPLITS[cur].name}</b><span className="muted small block">Mit höherem Level schaltest du Split-Training frei. Für Einsteiger ist Ganzkörper ideal: Jede Muskelgruppe wird so mindestens 2× pro Woche trainiert (WHO, ACSM).</span></summary>
       <div className="choice-list pad-top-sm" role="radiogroup">
         {Object.entries(SPLITS).map(([id, sp]) => {
           const lockedLevel = b.level < sp.level;

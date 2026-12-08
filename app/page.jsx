@@ -18,6 +18,7 @@ import { Community, Person, Chat } from "../components/Social";
 import Coach from "../components/Coach";
 import Auth from "../components/Auth";
 import { Privacy, Imprint } from "../components/Legal";
+import { Sources } from "../components/Sources";
 
 const TAB_OF = { home: "home", plan: "plan", coach: "coach", community: "community", me: "me", exercise: "plan", progress: "home", person: "community", achievements: "home", body: "home" };
 const NO_TABS = ["chat", "workout"];
@@ -236,14 +237,14 @@ export default function App() {
         <p>Ein Trainingsplan, der zu deinem Alltag passt, und ein Buddy, der mit jedem Training stärker wird.</p>
       </section>
       <div className="stack-sm">
-        {[["Ein Plan, der sich erklärt", "Zu jeder Übung weißt du, warum sie dir hilft."], ["Dein Buddy wächst mit", "Sammle XP, steig im Level auf, schalte Belohnungen frei."], ["Gym Buddys in deiner Nähe", "Finde Leute, die zur gleichen Zeit trainieren."]].map(([t, d]) => (
+        {[["Ein Plan, der sich erklärt", "Zu jeder Übung weißt du, warum. Auf Basis der Empfehlungen von WHO und ACSM."], ["Dein Buddy wächst mit", "Sammle XP, steig im Level auf, schalte Belohnungen frei."], ["Gym Buddys in deiner Nähe", "Finde Leute, die zur gleichen Zeit trainieren."]].map(([t, d]) => (
           <div key={t} className="feature"><Icon name="check" size={18} /><span><b>{t}</b><span className="muted small block">{d}</span></span></div>
         ))}
       </div>
       <button className="btn" onClick={() => { const base = S.sample ? fresh() : S; if (S.sample) setS(base); setDraft({ ...base.answers }); setStep(0); go(base.consent ? "onboarding" : "consent"); }}>{account ? "Loslegen" : "Als Gast fortfahren"}</button>
       {account ? <button className="btn secondary" onClick={doLogOut}>Abmelden ({account})</button> : <div className="row2"><button className="btn secondary" onClick={() => go("login")}>Anmelden</button><button className="btn secondary" onClick={() => go("signup")}>Registrieren</button></div>}
       <button className="btn secondary" onClick={seedSample}>Beispiel ansehen</button>
-      <p className="muted small center-text"><button className="linkbtn small" onClick={() => go("privacy")}>Datenschutz</button> · <button className="linkbtn small" onClick={() => go("imprint")}>Impressum</button></p>
+      <p className="muted small center-text"><button className="linkbtn small" onClick={() => go("sources")}>Quellen</button> · <button className="linkbtn small" onClick={() => go("privacy")}>Datenschutz</button> · <button className="linkbtn small" onClick={() => go("imprint")}>Impressum</button></p>
     </div>
   );
 
@@ -375,6 +376,7 @@ export default function App() {
   if (screen === "chat") body = <Chat app={app} id={param} />;
   if (screen === "privacy") body = <Privacy back={back} />;
   if (screen === "imprint") body = <Imprint back={back} />;
+  if (screen === "sources") body = <Sources back={back} />;
   if (screen === "me" && b) body = <Me app={app} b={b} onEdit={() => { setDraft({ ...S.answers }); setStep(0); go("onboarding"); }} onWipe={() => { wipeAll(); setAccount(null); setS(fresh()); reset("welcome"); setToast({ text: "Alle Daten wurden gelöscht." }); }} />;
 
   if (!body) body = <div className="empty">Diese Seite gibt es nicht. <button className="linkbtn" onClick={() => reset(S.plan ? "home" : "welcome")}>Zum Start</button></div>;
@@ -530,7 +532,7 @@ function Me({ app, b, onEdit, onWipe }) {
         </>) : <button className="btn secondary" onClick={() => setConfirm(true)}>{app.account ? "Konto und Daten löschen" : "Alle Daten löschen"}</button>}
       </section>
 
-      <p className="muted small center-text"><button className="linkbtn small" onClick={() => go("privacy")}>Datenschutz</button> · <button className="linkbtn small" onClick={() => go("imprint")}>Impressum</button></p>
+      <p className="muted small center-text"><button className="linkbtn small" onClick={() => go("sources")}>Quellen</button> · <button className="linkbtn small" onClick={() => go("privacy")}>Datenschutz</button> · <button className="linkbtn small" onClick={() => go("imprint")}>Impressum</button></p>
     </div>
   );
 }
