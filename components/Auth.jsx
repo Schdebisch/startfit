@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Header } from "./ui";
 
 /* Anmelden / Registrieren. onSubmit(name, passwort) gibt bei Fehler einen Text zurück, sonst nichts. */
-export default function Auth({ mode, onBack, onSwitch, onSubmit, hint }) {
+export default function Auth({ mode, onBack, onSwitch, onSubmit, hint, onPrivacy }) {
   const signup = mode === "signup";
   const [name, setName] = useState("");
   const [pw, setPw] = useState("");
@@ -46,6 +46,7 @@ export default function Auth({ mode, onBack, onSwitch, onSubmit, hint }) {
         </div>
       )}
       {err && <p className="err" role="alert">{err}</p>}
+      {signup && <p className="muted small">Mit dem Erstellen des Kontos gilt unsere <button type="button" className="linkbtn inline" onClick={onPrivacy}>Datenschutzerklärung</button>.</p>}
       <button className="btn" type="submit" disabled={busy}>{busy ? "Einen Moment …" : signup ? "Konto erstellen" : "Anmelden"}</button>
       <p className="center-text small muted">{signup ? "Schon ein Konto?" : "Noch kein Konto?"} <button type="button" className="linkbtn inline" onClick={onSwitch}>{signup ? "Anmelden" : "Registrieren"}</button></p>
     </form>

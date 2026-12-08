@@ -248,7 +248,7 @@ export default function App() {
   );
 
   if (screen === "login") body = <Auth key="login" mode="login" onBack={back} onSwitch={() => swap("signup")} onSubmit={doLogIn} />;
-  if (screen === "signup") body = <Auth key="signup" mode="signup" onBack={back} onSwitch={() => swap("login")} onSubmit={doSignUp} hint={S.plan && !S.sample ? "Dein aktueller Plan, dein Buddy und dein Verlauf werden ins Konto übernommen." : null} />;
+  if (screen === "signup") body = <Auth key="signup" mode="signup" onBack={back} onPrivacy={() => go("privacy")} onSwitch={() => swap("login")} onSubmit={doSignUp} hint={S.plan && !S.sample ? "Dein aktueller Plan, dein Buddy und dein Verlauf werden ins Konto übernommen." : null} />;
 
   if (screen === "consent") body = <Consent initial={S.consent} err={err} openPrivacy={() => go("privacy")} onBack={back} onOk={() => { mutate((s) => ({ ...s, consent: true })); setStep(0); go("onboarding"); }} onErr={() => setErr("Bitte bestätige die Hinweise, um weiterzumachen.")} />;
 
