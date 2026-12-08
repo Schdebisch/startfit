@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { EX, Q } from "../lib/exercises";
-import { dose, SPLITS } from "../lib/plan";
+import { dose, splitOf } from "../lib/plan";
 import { planBasis } from "../lib/sources";
 import { SrcTag } from "./Sources";
 import Buddy from "./Buddy";
@@ -51,7 +51,7 @@ export function Plan({ app }) {
       </details>
       <details className="card">
         <summary><b>Worauf dein Plan beruht</b><span className="muted small block">Empfehlungen von WHO und American College of Sports Medicine</span></summary>
-        <ul className="bullets small">{planBasis(S.answers, p.split || "ganz", SPLITS[p.split || "ganz"].days?.length || 1).map((x) => (
+        <ul className="bullets small">{planBasis(S.answers, splitOf(p.split) === splitOf("ganz") ? "ganz" : p.split, splitOf(p.split).days?.length || 1).map((x) => (
           <li key={x.text} className={x.warn ? "warn-text" : ""}>{x.text} <SrcTag src={x.src} onOpen={() => go("sources")} /></li>
         ))}</ul>
         <button className="linkbtn small" onClick={() => go("sources")}>Alle Quellen und Grundsätze</button>
